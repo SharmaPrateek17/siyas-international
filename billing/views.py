@@ -3,11 +3,14 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q
 from django.core.paginator import Paginator
+from django.http import HttpResponse
+from django.template.loader import render_to_string
 from decimal import Decimal, InvalidOperation
 
 from .models import Invoice, InvoiceItem, Payment
 from tickets.models import RepairTicket
 from accounts.decorators import manager_required
+from notifications.services import send_invoice_email
 
 
 @login_required
@@ -84,6 +87,13 @@ def invoice_create(request, ticket_pk):
         invoice.save()
 
         messages.success(request, f'Invoice {invoice.invoice_number} created successfully.')
+
+        # Send invoice email to customer
+        try:
+            send_invoice_email(invoice)
+        except Exception:
+            pass
+
         return redirect('billing:invoice_detail', pk=invoice.pk)
 
     context = {
@@ -155,3 +165,65 @@ def record_payment(request, invoice_pk):
         messages.success(request, f'Payment of ₹{amount} recorded successfully.')
 
     return redirect('billing:invoice_detail', pk=invoice.pk)
+
+
+@login_required
+def invoice_pdf(request, pk):
+    """Generate and download PDF invoice via WeasyPrint."""
+    invoice = get_object_or_404(
+        Invoice.objects.select_related('customer', 'ticket', 'created_by'),
+        pk=pk,
+    )
+    items = invoice.items.all()
+
+    html_string = render_to_string('billing/invoice_pdf.html', {
+        'invoice': invoice,
+        'items': items,
+    })
+
+    try:
+        from weasyprint import HTML
+        pdf = HTML(string=html_string).write_pdf()
+        response = HttpResponse(pdf, content_type='application/pdf')
+        response['Content-Disposition'] = f'inline; filename="{invoice.invoice_number}.pdf"'
+        return response
+    except Exception as e:
+        messages.error(request, f'PDF generation failed: {e}')
+        return redirect('billing:invoice_detail', pk=invoice.pk)
+
+
+@login_required
+def billing_csv_export(request):
+    """Export all invoices as CSV for reporting."""
+    import csv
+
+    invoices = Invoice.objects.select_related('customer', 'ticket').order_by('-created_at')
+
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="invoices_export.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow([
+        'Invoice #', 'Date', 'Customer', 'Email', 'Phone',
+        'Ticket ID', 'Device', 'Subtotal', 'Tax', 'Total',
+        'Amount Paid', 'Balance Due', 'Status',
+    ])
+
+    for inv in invoices:
+        writer.writerow([
+            inv.invoice_number,
+            inv.created_at.strftime('%Y-%m-%d'),
+            inv.customer.full_name,
+            inv.customer.email,
+            inv.customer.phone,
+            inv.ticket.ticket_id,
+            inv.ticket.brand_model,
+            inv.subtotal,
+            inv.tax_amount,
+            inv.total,
+            inv.amount_paid,
+            inv.balance_due,
+            inv.get_payment_status_display(),
+        ])
+
+    return response

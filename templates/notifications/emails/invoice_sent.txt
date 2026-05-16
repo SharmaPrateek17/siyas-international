@@ -1,0 +1,13 @@
+Hi {{ customer.full_name }},
+
+An invoice has been generated for your repair.
+
+INVOICE #: {{ invoice.invoice_number }}
+TICKET: {{ ticket.ticket_id }}
+TOTAL: ₹{{ invoice.total }} (incl. 18% GST)
+
+Track your repair here: {{ tracking_url }}
+
+—
+{{ site_name }}
+Computer & Laptop Repair Services

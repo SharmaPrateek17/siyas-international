@@ -1,0 +1,137 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Invoice {{ invoice.invoice_number }}</title>
+    <style>
+        @page { size: A4; margin: 2cm; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #1e293b; font-size: 13px; line-height: 1.5; }
+
+        .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; padding-bottom: 20px; border-bottom: 3px solid #2563eb; }
+        .brand h1 { font-size: 22px; font-weight: 800; color: #1e293b; }
+        .brand p { font-size: 12px; color: #64748b; }
+        .invoice-meta { text-align: right; }
+        .invoice-meta h2 { font-size: 28px; font-weight: 800; color: #2563eb; text-transform: uppercase; letter-spacing: 2px; }
+        .invoice-meta p { font-size: 12px; color: #64748b; }
+
+        .parties { display: flex; justify-content: space-between; margin-bottom: 32px; }
+        .party { flex: 1; }
+        .party h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; font-weight: 600; margin-bottom: 8px; }
+        .party p { font-size: 13px; color: #334155; margin-bottom: 2px; }
+
+        .items-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+        .items-table th { background: #f1f5f9; padding: 10px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; font-weight: 600; border-bottom: 2px solid #e2e8f0; }
+        .items-table td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; }
+        .items-table .text-right { text-align: right; }
+        .items-table tbody tr:nth-child(even) { background: #fafbfc; }
+
+        .totals { margin-left: auto; width: 280px; }
+        .totals table { width: 100%; }
+        .totals td { padding: 6px 0; }
+        .totals .label { color: #64748b; font-size: 13px; }
+        .totals .value { text-align: right; font-weight: 600; }
+        .totals .total-row td { border-top: 2px solid #1e293b; padding-top: 12px; font-size: 18px; font-weight: 800; color: #1e293b; }
+
+        .footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid #e2e8f0; text-align: center; color: #94a3b8; font-size: 11px; }
+        .payment-info { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-top: 24px; }
+        .payment-info h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="brand">
+            <h1>Siya's International</h1>
+            <p>Computer & Laptop Repair Services</p>
+        </div>
+        <div class="invoice-meta">
+            <h2>Invoice</h2>
+            <p><strong>{{ invoice.invoice_number }}</strong></p>
+            <p>Date: {{ invoice.created_at|date:"d M Y" }}</p>
+        </div>
+    </div>
+
+    <!-- Parties -->
+    <div class="parties">
+        <div class="party">
+            <h3>Bill To</h3>
+            <p><strong>{{ invoice.customer.full_name }}</strong></p>
+            <p>{{ invoice.customer.email }}</p>
+            <p>{{ invoice.customer.phone }}</p>
+        </div>
+        <div class="party" style="text-align: right;">
+            <h3>Repair Reference</h3>
+            <p><strong>Ticket:</strong> {{ invoice.ticket.ticket_id }}</p>
+            <p><strong>Device:</strong> {{ invoice.ticket.brand_model }}</p>
+            <p><strong>Type:</strong> {{ invoice.ticket.get_device_type_display }}</p>
+        </div>
+    </div>
+
+    <!-- Line Items -->
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th style="width: 10%;">#</th>
+                <th style="width: 45%;">Description</th>
+                <th class="text-right" style="width: 10%;">Qty</th>
+                <th class="text-right" style="width: 17%;">Unit Price</th>
+                <th class="text-right" style="width: 18%;">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ item.description }}</td>
+                <td class="text-right">{{ item.quantity }}</td>
+                <td class="text-right">₹{{ item.unit_price }}</td>
+                <td class="text-right">₹{{ item.amount }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Totals -->
+    <div class="totals">
+        <table>
+            <tr>
+                <td class="label">Subtotal</td>
+                <td class="value">₹{{ invoice.subtotal }}</td>
+            </tr>
+            <tr>
+                <td class="label">GST ({{ invoice.tax_rate }}%)</td>
+                <td class="value">₹{{ invoice.tax_amount }}</td>
+            </tr>
+            <tr class="total-row">
+                <td>Total</td>
+                <td class="value">₹{{ invoice.total }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Payment Status -->
+    <div class="payment-info">
+        <h3>Payment Status</h3>
+        <p><strong>Status:</strong> {{ invoice.get_payment_status_display }}</p>
+        <p><strong>Amount Paid:</strong> ₹{{ invoice.amount_paid }}</p>
+        {% if invoice.total > invoice.amount_paid %}
+        <p><strong>Balance Due:</strong> ₹{{ invoice.balance_due }}</p>
+        {% endif %}
+    </div>
+
+    {% if invoice.notes %}
+    <div style="margin-top: 20px;">
+        <h3 style="font-size: 12px; text-transform: uppercase; color: #64748b; margin-bottom: 6px;">Notes</h3>
+        <p style="color: #334155;">{{ invoice.notes }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>Thank you for choosing Siya's International!</p>
+        <p>This is a computer-generated invoice and does not require a signature.</p>
+    </div>
+</body>
+</html>

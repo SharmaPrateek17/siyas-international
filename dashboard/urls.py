@@ -5,4 +5,5 @@ app_name = 'dashboard'
 
 urlpatterns = [
     path('', views.dashboard_index, name='index'),
+    path('export/tickets/', views.tickets_csv_export, name='tickets_csv_export'),
 ]

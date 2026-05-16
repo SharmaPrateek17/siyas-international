@@ -92,6 +92,12 @@ class Invoice(TimeStampedModel):
         self.tax_amount = (self.subtotal * tax_rate) / Decimal('100')
         self.total = self.subtotal + self.tax_amount
 
+    @property
+    def balance_due(self):
+        """Remaining amount to be paid."""
+        from decimal import Decimal
+        return max(self.total - self.amount_paid, Decimal('0.00'))
+
     def save(self, *args, **kwargs):
         if not self.invoice_number:
             self.invoice_number = self.generate_invoice_number()

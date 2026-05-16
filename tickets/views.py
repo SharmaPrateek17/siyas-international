@@ -8,6 +8,12 @@ from django.http import Http404
 from .models import RepairTicket, DeviceImage, TicketStatusLog
 from customers.models import Customer
 from accounts.models import StaffUser
+from notifications.services import (
+    send_ticket_created_email,
+    send_status_changed_email,
+    generate_qr_code_base64,
+    get_tracking_url,
+)
 
 
 def repair_intake(request):
@@ -77,6 +83,12 @@ def repair_intake(request):
             note='Repair request submitted by customer.',
         )
 
+        # Send confirmation email (non-blocking — failures logged)
+        try:
+            send_ticket_created_email(ticket)
+        except Exception:
+            pass  # Email failure shouldn't block form submission
+
         return redirect('tickets:intake_success', tracking_uuid=ticket.tracking_uuid)
 
     context = {
@@ -88,7 +100,13 @@ def repair_intake(request):
 def intake_success(request, tracking_uuid):
     """Success page shown after form submission with tracking UUID."""
     ticket = get_object_or_404(RepairTicket, tracking_uuid=tracking_uuid)
-    return render(request, 'tickets/intake_success.html', {'ticket': ticket})
+    tracking_url = get_tracking_url(ticket)
+    qr_base64 = generate_qr_code_base64(tracking_url)
+    return render(request, 'tickets/intake_success.html', {
+        'ticket': ticket,
+        'qr_base64': qr_base64,
+        'tracking_url': tracking_url,
+    })
 
 
 def public_tracking(request, tracking_uuid):
@@ -187,14 +205,21 @@ def ticket_update(request, pk):
 
         # Log status change
         if new_status != ticket.status:
+            old_status = ticket.status
             TicketStatusLog.objects.create(
                 ticket=ticket,
-                old_status=ticket.status,
+                old_status=old_status,
                 new_status=new_status,
                 changed_by=request.user,
                 note=status_note,
             )
             ticket.status = new_status
+
+            # Send status change email
+            try:
+                send_status_changed_email(ticket, old_status, new_status, status_note)
+            except Exception:
+                pass
 
         # Assign technician
         if assigned_to_id:
