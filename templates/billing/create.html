@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block page_title %}Create Invoice{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">For ticket {{ ticket.ticket_id }} — {{ ticket.customer.full_name }}</p>{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'tickets:detail' ticket.pk %}" class="si-btn si-btn-secondary si-btn-sm">
+    <i class="bi bi-arrow-left"></i> Back to Ticket
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="si-card" style="max-width: 800px;">
+    <div class="si-card-header">
+        <h3><i class="bi bi-receipt" style="margin-right: 8px;"></i>Invoice Details</h3>
+    </div>
+    <div class="si-card-body">
+        <form method="post" id="invoice-form">
+            {% csrf_token %}
+
+            <!-- Ticket Summary -->
+            <div style="background: var(--si-bg); padding: 16px; border-radius: var(--si-radius-sm); margin-bottom: 24px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div>
+                        <div style="font-size: 12px; color: var(--si-text-muted); text-transform: uppercase;">Customer</div>
+                        <div style="font-weight: 600;">{{ ticket.customer.full_name }}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 12px; color: var(--si-text-muted); text-transform: uppercase;">Device</div>
+                        <div style="font-weight: 600;">{{ ticket.brand_model }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Line Items -->
+            <h4 style="font-size: 14px; font-weight: 600; margin-bottom: 12px;">
+                <i class="bi bi-list-ul" style="margin-right: 6px;"></i>Line Items
+            </h4>
+
+            <div id="line-items">
+                <div class="line-item" style="display: grid; grid-template-columns: 3fr 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                    <input type="text" name="item_description" class="si-form-control" placeholder="Description (e.g., Screen Replacement)" required>
+                    <input type="number" name="item_qty" class="si-form-control" placeholder="Qty" value="1" min="1">
+                    <input type="number" name="item_price" class="si-form-control" placeholder="Price (₹)" step="0.01" min="0" required>
+                </div>
+            </div>
+
+            <button type="button" id="add-item" class="si-btn si-btn-secondary si-btn-sm" style="margin-bottom: 24px;">
+                <i class="bi bi-plus-lg"></i> Add Item
+            </button>
+
+            <!-- Notes -->
+            <div class="si-form-group">
+                <label class="si-form-label">Notes</label>
+                <textarea name="notes" class="si-form-control" rows="2" placeholder="Additional notes..."></textarea>
+            </div>
+
+            <button type="submit" class="si-btn si-btn-primary si-btn-lg" style="width: 100%; justify-content: center;">
+                <i class="bi bi-check-lg"></i> Create Invoice
+            </button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('add-item').addEventListener('click', function() {
+    const container = document.getElementById('line-items');
+    const row = document.createElement('div');
+    row.className = 'line-item';
+    row.style.cssText = 'display: grid; grid-template-columns: 3fr 1fr 1fr; gap: 12px; margin-bottom: 12px;';
+    row.innerHTML = `
+        <input type="text" name="item_description" class="si-form-control" placeholder="Description" required>
+        <input type="number" name="item_qty" class="si-form-control" placeholder="Qty" value="1" min="1">
+        <input type="number" name="item_price" class="si-form-control" placeholder="Price (₹)" step="0.01" min="0" required>
+    `;
+    container.appendChild(row);
+});
+</script>
+{% endblock %}

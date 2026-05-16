@@ -4,6 +4,9 @@
 {% block page_subtitle %}<p class="page-subtitle">{{ ticket.customer.full_name }} — {{ ticket.brand_model }}</p>{% endblock %}
 
 {% block header_actions %}
+<a href="{% url 'billing:invoice_create' ticket.pk %}" class="si-btn si-btn-primary si-btn-sm">
+    <i class="bi bi-receipt"></i> Create Invoice
+</a>
 <a href="{% url 'tickets:public_tracking' ticket.tracking_uuid %}" class="si-btn si-btn-secondary si-btn-sm" target="_blank">
     <i class="bi bi-link-45deg"></i> Tracking Link
 </a>

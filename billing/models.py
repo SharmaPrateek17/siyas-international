@@ -85,8 +85,11 @@ class Invoice(TimeStampedModel):
 
     def calculate_totals(self):
         """Recalculate subtotal, tax, and total from line items."""
-        self.subtotal = sum(item.amount for item in self.items.all())
-        self.tax_amount = (self.subtotal * self.tax_rate) / 100
+        from decimal import Decimal
+        items = self.items.all()
+        self.subtotal = sum((item.amount for item in items), Decimal('0.00'))
+        tax_rate = Decimal(str(self.tax_rate))
+        self.tax_amount = (self.subtotal * tax_rate) / Decimal('100')
         self.total = self.subtotal + self.tax_amount
 
     def save(self, *args, **kwargs):

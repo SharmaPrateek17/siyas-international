@@ -497,12 +497,14 @@ a:hover {
     white-space: nowrap;
 }
 
-.si-badge-on-review {
+.si-badge-on-review,
+.si-badge-on_review {
     background: #fef3c7;
     color: #92400e;
 }
 
-.si-badge-in-progress {
+.si-badge-in-progress,
+.si-badge-in_progress {
     background: #dbeafe;
     color: #1e40af;
 }
