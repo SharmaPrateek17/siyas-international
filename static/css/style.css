@@ -920,6 +920,52 @@ select.si-form-control {
     }
 }
 
+/* === Timeline Component === */
+.si-timeline {
+    position: relative;
+    padding-left: 28px;
+}
+
+.si-timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: var(--si-border);
+}
+
+.si-timeline-item {
+    position: relative;
+    margin-bottom: 24px;
+}
+
+.si-timeline-item:last-child {
+    margin-bottom: 0;
+}
+
+.si-timeline-dot {
+    position: absolute;
+    left: -24px;
+    top: 6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--si-border);
+    border: 2px solid var(--si-bg-card);
+    z-index: 1;
+}
+
+.si-timeline-dot.latest {
+    background: var(--si-primary);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+}
+
+.si-timeline-content {
+    padding-top: 0;
+}
+
 /* === Utility Classes === */
 .text-muted { color: var(--si-text-muted) !important; }
 .text-primary { color: var(--si-primary) !important; }
@@ -931,3 +977,4 @@ select.si-form-control {
 .gap-sm { gap: 8px !important; }
 .gap-md { gap: 16px !important; }
 .gap-lg { gap: 24px !important; }
+

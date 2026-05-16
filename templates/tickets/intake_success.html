@@ -1,0 +1,54 @@
+{% extends "base_public.html" %}
+
+{% block title %}Request Submitted!{% endblock %}
+
+{% block content %}
+<div class="si-public-card" style="text-align: center;">
+    <div class="si-public-card-body" style="padding: 48px 32px;">
+        <div style="font-size: 64px; margin-bottom: 20px;">✅</div>
+        <h1 style="font-size: 24px; font-weight: 700; color: var(--si-text); margin-bottom: 12px;">
+            Request Submitted Successfully!
+        </h1>
+        <p style="color: var(--si-text-muted); font-size: 15px; margin-bottom: 32px; max-width: 420px; margin-left: auto; margin-right: auto;">
+            Your repair request has been received. Our team will review it shortly and contact you with an update.
+        </p>
+
+        <!-- Ticket Info -->
+        <div style="background: var(--si-bg); border-radius: var(--si-radius); padding: 24px; margin-bottom: 28px; border: 1px solid var(--si-border-light);">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; text-align: left;">
+                <div>
+                    <div style="font-size: 12px; color: var(--si-text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em;">Ticket ID</div>
+                    <div style="font-size: 18px; font-weight: 700; font-family: monospace; color: var(--si-primary);">{{ ticket.ticket_id }}</div>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: var(--si-text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em;">Status</div>
+                    <span class="si-badge si-badge-on_review">On Review</span>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: var(--si-text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em;">Device</div>
+                    <div style="font-weight: 600;">{{ ticket.brand_model }}</div>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: var(--si-text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em;">Submitted</div>
+                    <div style="font-weight: 500;">{{ ticket.created_at|date:"d M Y, h:i A" }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tracking Link -->
+        <div style="margin-bottom: 28px;">
+            <p style="font-size: 14px; color: var(--si-text-muted); margin-bottom: 8px;">
+                Track your repair status anytime:
+            </p>
+            <a href="{% url 'tickets:public_tracking' ticket.tracking_uuid %}"
+               class="si-btn si-btn-primary si-btn-lg" style="justify-content: center;">
+                <i class="bi bi-search"></i> Track My Repair
+            </a>
+        </div>
+
+        <a href="{% url 'tickets:intake' %}" style="color: var(--si-primary); font-weight: 500;">
+            <i class="bi bi-plus-circle"></i> Submit another request
+        </a>
+    </div>
+</div>
+{% endblock %}

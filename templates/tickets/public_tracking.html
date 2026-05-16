@@ -1,0 +1,84 @@
+{% extends "base_public.html" %}
+
+{% block title %}Track Repair — {{ ticket.ticket_id }}{% endblock %}
+{% block meta_description %}Track the status of repair {{ ticket.ticket_id }} at Siya's International{% endblock %}
+
+{% block content %}
+<div class="si-public-card">
+    <div style="padding: 28px 32px; background: var(--si-bg); border-bottom: 1px solid var(--si-border-light);">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div>
+                <div style="font-size: 12px; color: var(--si-text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Repair Ticket</div>
+                <div style="font-size: 22px; font-weight: 700; font-family: monospace; color: var(--si-primary);">{{ ticket.ticket_id }}</div>
+            </div>
+            <span class="si-badge si-badge-{{ ticket.status }}" style="font-size: 14px; padding: 8px 18px;">
+                {{ ticket.get_status_display }}
+            </span>
+        </div>
+    </div>
+
+    <div class="si-public-card-body">
+        <!-- Device Details -->
+        <div style="margin-bottom: 28px;">
+            <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 16px; color: var(--si-text);">
+                <i class="bi bi-laptop" style="color: var(--si-primary); margin-right: 8px;"></i>Device Details
+            </h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div>
+                    <div style="font-size: 12px; color: var(--si-text-muted); margin-bottom: 4px;">Device Type</div>
+                    <div style="font-weight: 500;">{{ ticket.get_device_type_display }}</div>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: var(--si-text-muted); margin-bottom: 4px;">Brand / Model</div>
+                    <div style="font-weight: 500;">{{ ticket.brand_model }}</div>
+                </div>
+            </div>
+            <div style="margin-top: 16px;">
+                <div style="font-size: 12px; color: var(--si-text-muted); margin-bottom: 4px;">Problem Description</div>
+                <div style="font-weight: 400; line-height: 1.6; padding: 12px; background: var(--si-bg); border-radius: var(--si-radius-sm);">
+                    {{ ticket.problem_description }}
+                </div>
+            </div>
+        </div>
+
+        {% if ticket.estimated_cost %}
+        <div style="margin-bottom: 28px; padding: 16px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--si-radius-sm);">
+            <div style="font-size: 12px; color: #16a34a; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Estimated Cost</div>
+            <div style="font-size: 24px; font-weight: 700; color: #15803d;">₹{{ ticket.estimated_cost }}</div>
+        </div>
+        {% endif %}
+
+        {% if ticket.assigned_to %}
+        <div style="margin-bottom: 28px;">
+            <div style="font-size: 12px; color: var(--si-text-muted); margin-bottom: 4px;">Assigned Technician</div>
+            <div style="font-weight: 600;">{{ ticket.assigned_to.get_full_name }}</div>
+        </div>
+        {% endif %}
+
+        <!-- Status Timeline -->
+        <div>
+            <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 16px; color: var(--si-text);">
+                <i class="bi bi-clock-history" style="color: var(--si-primary); margin-right: 8px;"></i>Status History
+            </h3>
+            <div class="si-timeline">
+                {% for log in status_logs %}
+                <div class="si-timeline-item">
+                    <div class="si-timeline-dot {% if forloop.last %}latest{% endif %}"></div>
+                    <div class="si-timeline-content">
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <span class="si-badge si-badge-{{ log.new_status }}">
+                                {{ log.get_new_status_display }}
+                            </span>
+                            <span style="font-size: 12px; color: var(--si-text-muted);">
+                                {{ log.timestamp|date:"d M Y, h:i A" }}
+                            </span>
+                        </div>
+                        <p style="font-size: 14px; color: var(--si-text); margin-top: 4px;">{{ log.note }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

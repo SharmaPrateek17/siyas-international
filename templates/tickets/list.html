@@ -1,21 +1,147 @@
 {% extends "base.html" %}
 
 {% block page_title %}Repair Tickets{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">{{ total_count }} total ticket{{ total_count|pluralize }}</p>{% endblock %}
 
 {% block header_actions %}
-<a href="#" class="si-btn si-btn-primary si-btn-sm">
-    <i class="bi bi-plus-lg"></i> New Ticket
+<a href="{% url 'tickets:intake' %}" class="si-btn si-btn-primary si-btn-sm" target="_blank">
+    <i class="bi bi-plus-lg"></i> New Intake Form
 </a>
 {% endblock %}
 
 {% block content %}
+<!-- Search & Filters -->
+<div class="si-card" style="margin-bottom: 20px;">
+    <div class="si-card-body" style="padding: 16px 24px;">
+        <form method="get" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 200px;">
+                <input type="text" name="q" value="{{ search }}" class="si-form-control"
+                       placeholder="Search by ID, customer, device..." style="margin: 0;">
+            </div>
+            <select name="status" class="si-form-control" style="width: auto; min-width: 140px;">
+                <option value="">All Statuses</option>
+                {% for value, label in statuses %}
+                <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <select name="sort" class="si-form-control" style="width: auto; min-width: 140px;">
+                <option value="-created_at" {% if sort == '-created_at' %}selected{% endif %}>Newest</option>
+                <option value="created_at" {% if sort == 'created_at' %}selected{% endif %}>Oldest</option>
+                <option value="status" {% if sort == 'status' %}selected{% endif %}>Status</option>
+            </select>
+            <button type="submit" class="si-btn si-btn-primary si-btn-sm">
+                <i class="bi bi-search"></i> Filter
+            </button>
+            {% if search or status_filter %}
+            <a href="{% url 'tickets:list' %}" class="si-btn si-btn-secondary si-btn-sm">
+                <i class="bi bi-x-lg"></i> Clear
+            </a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<!-- Ticket Table -->
 <div class="si-card">
+    {% if tickets %}
+    <div style="overflow-x: auto;">
+        <table class="si-table">
+            <thead>
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Customer</th>
+                    <th>Device</th>
+                    <th>Status</th>
+                    <th>Assigned</th>
+                    <th>Cost</th>
+                    <th>Date</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets %}
+                <tr>
+                    <td>
+                        <a href="{% url 'tickets:detail' ticket.pk %}" style="font-weight: 700; font-family: monospace; color: var(--si-primary);">
+                            {{ ticket.ticket_id }}
+                        </a>
+                    </td>
+                    <td>
+                        <a href="{% url 'customers:detail' ticket.customer.pk %}" style="font-weight: 500;">
+                            {{ ticket.customer.full_name }}
+                        </a>
+                    </td>
+                    <td>
+                        <span style="font-weight: 500;">{{ ticket.brand_model }}</span>
+                        <br><span style="font-size: 12px; color: var(--si-text-muted);">{{ ticket.get_device_type_display }}</span>
+                    </td>
+                    <td>
+                        <span class="si-badge si-badge-{{ ticket.status }}">
+                            {{ ticket.get_status_display }}
+                        </span>
+                    </td>
+                    <td style="color: var(--si-text-muted); font-size: 13px;">
+                        {{ ticket.assigned_to.get_full_name|default:"—" }}
+                    </td>
+                    <td style="font-weight: 600;">
+                        {% if ticket.estimated_cost %}₹{{ ticket.estimated_cost }}{% else %}—{% endif %}
+                    </td>
+                    <td style="color: var(--si-text-muted); font-size: 13px;">
+                        {{ ticket.created_at|date:"d M Y" }}
+                    </td>
+                    <td>
+                        <a href="{% url 'tickets:detail' ticket.pk %}" class="si-btn si-btn-secondary si-btn-sm si-btn-icon" title="View">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if tickets.has_other_pages %}
+    <div class="si-card-footer">
+        <div class="si-pagination">
+            {% if tickets.has_previous %}
+            <a href="?page={{ tickets.previous_page_number }}&q={{ search }}&status={{ status_filter }}&sort={{ sort }}">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+            {% endif %}
+            {% for num in tickets.paginator.page_range %}
+            {% if tickets.number == num %}
+            <span class="active">{{ num }}</span>
+            {% elif num > tickets.number|add:'-3' and num < tickets.number|add:'3' %}
+            <a href="?page={{ num }}&q={{ search }}&status={{ status_filter }}&sort={{ sort }}">{{ num }}</a>
+            {% endif %}
+            {% endfor %}
+            {% if tickets.has_next %}
+            <a href="?page={{ tickets.next_page_number }}&q={{ search }}&status={{ status_filter }}&sort={{ sort }}">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
     <div class="si-card-body">
         <div class="si-empty-state">
             <i class="bi bi-wrench-adjustable"></i>
+            {% if search or status_filter %}
+            <h4>No tickets found</h4>
+            <p>Try adjusting your filters.</p>
+            <a href="{% url 'tickets:list' %}" class="si-btn si-btn-secondary">Clear Filters</a>
+            {% else %}
             <h4>No tickets yet</h4>
-            <p>Repair tickets will appear here once customers submit requests through the intake form.</p>
+            <p>Tickets will appear here once customers submit repair requests through the intake form.</p>
+            <a href="{% url 'tickets:intake' %}" target="_blank" class="si-btn si-btn-primary">
+                <i class="bi bi-plus-lg"></i> Open Intake Form
+            </a>
+            {% endif %}
         </div>
     </div>
+    {% endif %}
 </div>
 {% endblock %}

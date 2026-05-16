@@ -1,0 +1,108 @@
+{% extends "base_public.html" %}
+
+{% block title %}Submit Repair Request{% endblock %}
+{% block meta_description %}Submit your device for repair at Siya's International{% endblock %}
+
+{% block content %}
+<div class="si-public-card">
+    <div class="si-public-card-header">
+        <div style="font-size: 40px; margin-bottom: 12px;">🛠️</div>
+        <h1>Submit a Repair Request</h1>
+        <p>Fill in the details below and we'll get your device fixed as soon as possible.</p>
+    </div>
+    <div class="si-public-card-body">
+        <form method="post" enctype="multipart/form-data" id="intake-form">
+            {% csrf_token %}
+
+            <!-- Customer Info Section -->
+            <div style="margin-bottom: 28px;">
+                <h3 style="font-size: 15px; font-weight: 600; color: var(--si-text); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--si-border-light);">
+                    <i class="bi bi-person-fill" style="color: var(--si-primary); margin-right: 8px;"></i>Your Information
+                </h3>
+
+                <div class="si-form-group">
+                    <label class="si-form-label" for="full_name">
+                        Full Name <span class="required">*</span>
+                    </label>
+                    <input type="text" id="full_name" name="full_name" class="si-form-control"
+                           value="{{ form_data.full_name|default:'' }}"
+                           placeholder="e.g., Amit Sharma" required>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div class="si-form-group">
+                        <label class="si-form-label" for="email">
+                            Email <span class="required">*</span>
+                        </label>
+                        <input type="email" id="email" name="email" class="si-form-control"
+                               value="{{ form_data.email|default:'' }}"
+                               placeholder="amit@gmail.com" required>
+                    </div>
+                    <div class="si-form-group">
+                        <label class="si-form-label" for="phone">
+                            Phone <span class="required">*</span>
+                        </label>
+                        <input type="tel" id="phone" name="phone" class="si-form-control"
+                               value="{{ form_data.phone|default:'' }}"
+                               placeholder="9876543210" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Device Info Section -->
+            <div style="margin-bottom: 28px;">
+                <h3 style="font-size: 15px; font-weight: 600; color: var(--si-text); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--si-border-light);">
+                    <i class="bi bi-laptop" style="color: var(--si-primary); margin-right: 8px;"></i>Device Information
+                </h3>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div class="si-form-group">
+                        <label class="si-form-label" for="device_type">
+                            Device Type <span class="required">*</span>
+                        </label>
+                        <select id="device_type" name="device_type" class="si-form-control" required>
+                            <option value="">Select type...</option>
+                            {% for value, label in device_types %}
+                            <option value="{{ value }}" {% if form_data.device_type == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="si-form-group">
+                        <label class="si-form-label" for="brand_model">
+                            Brand & Model <span class="required">*</span>
+                        </label>
+                        <input type="text" id="brand_model" name="brand_model" class="si-form-control"
+                               value="{{ form_data.brand_model|default:'' }}"
+                               placeholder="e.g., Dell Inspiron 15" required>
+                    </div>
+                </div>
+
+                <div class="si-form-group">
+                    <label class="si-form-label" for="problem_description">
+                        Problem Description <span class="required">*</span>
+                    </label>
+                    <textarea id="problem_description" name="problem_description" class="si-form-control"
+                              placeholder="Describe the issue you're facing with your device..."
+                              rows="4" required>{{ form_data.problem_description|default:'' }}</textarea>
+                </div>
+
+                <div class="si-form-group">
+                    <label class="si-form-label" for="device_images">
+                        Device Photos <span style="color: var(--si-text-muted); font-weight: 400;">(Optional, max 3)</span>
+                    </label>
+                    <input type="file" id="device_images" name="device_images" class="si-form-control"
+                           accept="image/*" multiple
+                           style="padding: 8px;">
+                    <p class="si-form-help">Upload photos of your device or the issue. Max 5MB each.</p>
+                </div>
+            </div>
+
+            <button type="submit" class="si-btn si-btn-primary si-btn-lg" style="width: 100%; justify-content: center;">
+                <i class="bi bi-send-fill"></i> Submit Repair Request
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block page_title %}{{ ticket.ticket_id }}{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">{{ ticket.customer.full_name }} — {{ ticket.brand_model }}</p>{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'tickets:public_tracking' ticket.tracking_uuid %}" class="si-btn si-btn-secondary si-btn-sm" target="_blank">
+    <i class="bi bi-link-45deg"></i> Tracking Link
+</a>
+<a href="{% url 'tickets:list' %}" class="si-btn si-btn-secondary si-btn-sm">
+    <i class="bi bi-arrow-left"></i> Back
+</a>
+{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+    <!-- Left Column — Ticket Info -->
+    <div>
+        <!-- Device & Problem -->
+        <div class="si-card" style="margin-bottom: 20px;">
+            <div class="si-card-header">
+                <h3><i class="bi bi-laptop" style="margin-right: 8px;"></i>Device Information</h3>
+                <span class="si-badge si-badge-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+            </div>
+            <div class="si-card-body">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <div>
+                        <div style="font-size: 12px; color: var(--si-text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Device Type</div>
+                        <div style="font-weight: 600;">{{ ticket.get_device_type_display }}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 12px; color: var(--si-text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Brand / Model</div>
+                        <div style="font-weight: 600;">{{ ticket.brand_model }}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 12px; color: var(--si-text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Submitted</div>
+                        <div style="font-weight: 500;">{{ ticket.created_at|date:"d M Y, h:i A" }}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 12px; color: var(--si-text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Last Updated</div>
+                        <div style="font-weight: 500;">{{ ticket.updated_at|date:"d M Y, h:i A" }}</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div style="font-size: 12px; color: var(--si-text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">Problem Description</div>
+                    <div style="background: var(--si-bg); border-radius: var(--si-radius-sm); padding: 16px; line-height: 1.6;">
+                        {{ ticket.problem_description }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if images %}
+        <!-- Device Images -->
+        <div class="si-card" style="margin-bottom: 20px;">
+            <div class="si-card-header">
+                <h3><i class="bi bi-image" style="margin-right: 8px;"></i>Device Photos</h3>
+            </div>
+            <div class="si-card-body">
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px;">
+                    {% for img in images %}
+                    <a href="{{ img.image.url }}" target="_blank">
+                        <img src="{{ img.image.url }}" alt="Device photo"
+                             style="width: 100%; border-radius: var(--si-radius-sm); object-fit: cover; aspect-ratio: 1;">
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if ticket.internal_notes %}
+        <!-- Internal Notes -->
+        <div class="si-card" style="margin-bottom: 20px;">
+            <div class="si-card-header">
+                <h3><i class="bi bi-journal-text" style="margin-right: 8px;"></i>Internal Notes</h3>
+            </div>
+            <div class="si-card-body">
+                <div style="white-space: pre-line;">{{ ticket.internal_notes }}</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Status History -->
+        <div class="si-card">
+            <div class="si-card-header">
+                <h3><i class="bi bi-clock-history" style="margin-right: 8px;"></i>Status History</h3>
+            </div>
+            <div class="si-card-body">
+                {% for log in status_logs %}
+                <div style="display: flex; gap: 12px; margin-bottom: 16px; {% if not forloop.last %}padding-bottom: 16px; border-bottom: 1px solid var(--si-border-light);{% endif %}">
+                    <div style="flex-shrink: 0;">
+                        <span class="si-badge si-badge-{{ log.new_status }}">{{ log.get_new_status_display }}</span>
+                    </div>
+                    <div>
+                        <p style="margin-bottom: 4px;">{{ log.note }}</p>
+                        <div style="font-size: 12px; color: var(--si-text-muted);">
+                            {{ log.timestamp|date:"d M Y, h:i A" }}
+                            {% if log.changed_by %} by {{ log.changed_by.get_full_name }}{% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column — Actions & Customer -->
+    <div>
+        <!-- Customer Card -->
+        <div class="si-card" style="margin-bottom: 20px;">
+            <div class="si-card-header">
+                <h3><i class="bi bi-person-fill" style="margin-right: 8px;"></i>Customer</h3>
+            </div>
+            <div class="si-card-body">
+                <div style="margin-bottom: 12px;">
+                    <a href="{% url 'customers:detail' ticket.customer.pk %}" style="font-size: 16px; font-weight: 600;">
+                        {{ ticket.customer.full_name }}
+                    </a>
+                </div>
+                <div style="font-size: 13px; color: var(--si-text-muted); margin-bottom: 6px;">
+                    <i class="bi bi-envelope" style="margin-right: 6px;"></i>
+                    <a href="mailto:{{ ticket.customer.email }}">{{ ticket.customer.email }}</a>
+                </div>
+                <div style="font-size: 13px; color: var(--si-text-muted);">
+                    <i class="bi bi-telephone" style="margin-right: 6px;"></i>
+                    <a href="tel:{{ ticket.customer.phone }}">{{ ticket.customer.phone }}</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Update Actions -->
+        <div class="si-card">
+            <div class="si-card-header">
+                <h3><i class="bi bi-gear-fill" style="margin-right: 8px;"></i>Update Ticket</h3>
+            </div>
+            <div class="si-card-body">
+                <form method="post" action="{% url 'tickets:update' ticket.pk %}">
+                    {% csrf_token %}
+                    <div class="si-form-group">
+                        <label class="si-form-label">Status</label>
+                        <select name="status" class="si-form-control">
+                            {% for value, label in statuses %}
+                            <option value="{{ value }}" {% if ticket.status == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="si-form-group">
+                        <label class="si-form-label">Assign To</label>
+                        <select name="assigned_to" class="si-form-control">
+                            <option value="">Unassigned</option>
+                            {% for tech in technicians %}
+                            <option value="{{ tech.pk }}" {% if ticket.assigned_to_id == tech.pk %}selected{% endif %}>
+                                {{ tech.get_full_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="si-form-group">
+                        <label class="si-form-label">Estimated Cost (₹)</label>
+                        <input type="number" name="estimated_cost" class="si-form-control"
+                               value="{{ ticket.estimated_cost|default:'' }}" step="0.01" min="0"
+                               placeholder="e.g., 2500">
+                    </div>
+                    <div class="si-form-group">
+                        <label class="si-form-label">Internal Notes</label>
+                        <textarea name="internal_notes" class="si-form-control" rows="3"
+                                  placeholder="Staff-only notes...">{{ ticket.internal_notes }}</textarea>
+                    </div>
+                    <div class="si-form-group">
+                        <label class="si-form-label">Status Change Note</label>
+                        <input type="text" name="status_note" class="si-form-control"
+                               placeholder="Reason for status change..." value="Status updated.">
+                    </div>
+                    <button type="submit" class="si-btn si-btn-primary" style="width: 100%; justify-content: center;">
+                        <i class="bi bi-check-lg"></i> Update Ticket
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
