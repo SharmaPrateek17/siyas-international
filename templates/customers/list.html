@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block page_title %}Customers{% endblock %}
+
+{% block header_actions %}
+<a href="#" class="si-btn si-btn-primary si-btn-sm">
+    <i class="bi bi-plus-lg"></i> Add Customer
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="si-card">
+    <div class="si-card-body">
+        <div class="si-empty-state">
+            <i class="bi bi-people"></i>
+            <h4>No customers yet</h4>
+            <p>Customer records will be created automatically when repair requests are submitted.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

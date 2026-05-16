@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block page_title %}Repair Tickets{% endblock %}
+
+{% block header_actions %}
+<a href="#" class="si-btn si-btn-primary si-btn-sm">
+    <i class="bi bi-plus-lg"></i> New Ticket
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="si-card">
+    <div class="si-card-body">
+        <div class="si-empty-state">
+            <i class="bi bi-wrench-adjustable"></i>
+            <h4>No tickets yet</h4>
+            <p>Repair tickets will appear here once customers submit requests through the intake form.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

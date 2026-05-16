@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Repair Request{% endblock %} — Siya's International</title>
+    <meta name="description" content="{% block meta_description %}Submit a repair request or track your repair status at Siya's International{% endblock %}">
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="si-public-page">
+    <!-- Header -->
+    <header class="si-public-header">
+        <a href="/" class="si-public-brand">
+            <div class="brand-icon">SI</div>
+            <span class="brand-name">Siya's International</span>
+        </a>
+        {% block public_header_right %}{% endblock %}
+    </header>
+
+    <!-- Content -->
+    <div class="si-public-content animate-fade-in">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="si-alert si-alert-{{ message.tags|default:'info' }}" data-auto-dismiss style="margin-bottom: 20px;">
+            <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill{% elif message.tags == 'error' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %}"></i>
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer style="text-align: center; padding: 32px 20px; color: rgba(255,255,255,0.4); font-size: 13px;">
+        <p>&copy; 2026 Siya's International. All rights reserved.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

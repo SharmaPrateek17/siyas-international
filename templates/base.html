@@ -1,0 +1,146 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard{% endblock %} — Siya's International</title>
+    <meta name="description" content="{% block meta_description %}Siya's International Repair Management System{% endblock %}">
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="si-layout">
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="si-sidebar-overlay"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside class="si-sidebar">
+            <!-- Brand -->
+            <div class="si-sidebar-brand">
+                <div class="brand-icon">SI</div>
+                <div>
+                    <div class="brand-text">Siya's International</div>
+                    <div class="brand-subtitle">Repair Management</div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="si-sidebar-nav">
+                <!-- Main -->
+                <div class="si-nav-section">
+                    <div class="si-nav-section-title">Main</div>
+                    <a href="{% url 'dashboard:index' %}" class="si-nav-item {% if active_nav == 'dashboard' %}active{% endif %}">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </div>
+
+                <!-- Repairs -->
+                <div class="si-nav-section">
+                    <div class="si-nav-section-title">Repairs</div>
+                    <a href="{% url 'tickets:list' %}" class="si-nav-item {% if active_nav == 'tickets' %}active{% endif %}">
+                        <i class="bi bi-wrench-adjustable"></i>
+                        <span>Tickets</span>
+                    </a>
+                    <a href="{% url 'customers:list' %}" class="si-nav-item {% if active_nav == 'customers' %}active{% endif %}">
+                        <i class="bi bi-people-fill"></i>
+                        <span>Customers</span>
+                    </a>
+                </div>
+
+                <!-- Finance -->
+                <div class="si-nav-section">
+                    <div class="si-nav-section-title">Finance</div>
+                    <a href="{% url 'billing:invoice_list' %}" class="si-nav-item {% if active_nav == 'invoices' %}active{% endif %}">
+                        <i class="bi bi-receipt"></i>
+                        <span>Invoices</span>
+                    </a>
+                </div>
+
+                {% if user.is_manager %}
+                <!-- Admin -->
+                <div class="si-nav-section">
+                    <div class="si-nav-section-title">Admin</div>
+                    <a href="{% url 'admin:index' %}" class="si-nav-item" target="_blank">
+                        <i class="bi bi-gear-fill"></i>
+                        <span>Django Admin</span>
+                        <i class="bi bi-box-arrow-up-right" style="font-size: 11px; margin-left: auto;"></i>
+                    </a>
+                </div>
+                {% endif %}
+            </nav>
+
+            <!-- User Info -->
+            <div class="si-sidebar-footer">
+                <div class="si-sidebar-user">
+                    <div class="user-avatar">
+                        {{ user.first_name|default:user.username|truncatechars:1 }}
+                    </div>
+                    <div class="user-info">
+                        <div class="user-name">{{ user.get_full_name|default:user.username }}</div>
+                        <div class="user-role">{{ user.get_role_display }}</div>
+                    </div>
+                </div>
+                <a href="{% url 'accounts:logout' %}" class="si-nav-item" style="margin-top: 8px; color: #f87171;">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Sign Out</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="si-main">
+            <!-- Header Bar -->
+            <header class="si-header">
+                <div class="si-header-left">
+                    <button class="si-mobile-toggle" aria-label="Toggle sidebar">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div>
+                        <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+                        {% block page_subtitle %}<p class="page-subtitle"></p>{% endblock %}
+                    </div>
+                </div>
+                <div class="si-header-right">
+                    {% block header_actions %}{% endblock %}
+                </div>
+            </header>
+
+            <!-- Messages / Alerts -->
+            {% if messages %}
+            <div style="padding: 20px 28px 0;">
+                {% for message in messages %}
+                <div class="si-alert si-alert-{{ message.tags|default:'info' }}" data-auto-dismiss>
+                    <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill{% elif message.tags == 'error' %}bi-exclamation-triangle-fill{% elif message.tags == 'warning' %}bi-exclamation-circle-fill{% else %}bi-info-circle-fill{% endif %}"></i>
+                    <span>{{ message }}</span>
+                    <button class="close-btn" style="margin-left: auto; background: none; border: none; cursor: pointer; opacity: 0.5;">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Page Content -->
+            <div class="si-content animate-fade-in">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

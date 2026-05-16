@@ -1,0 +1,124 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — Siya's International</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            padding: 20px;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            border-radius: var(--si-radius);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            animation: slideDown 0.4s ease;
+        }
+        .login-header {
+            text-align: center;
+            padding: 40px 32px 24px;
+        }
+        .login-header .brand-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--si-primary), var(--si-accent));
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 20px;
+        }
+        .login-header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--si-text);
+            margin-bottom: 4px;
+        }
+        .login-header p {
+            font-size: 14px;
+            color: var(--si-text-muted);
+        }
+        .login-body {
+            padding: 8px 32px 40px;
+        }
+        .login-body .si-btn-primary {
+            width: 100%;
+            padding: 14px;
+            font-size: 15px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        .login-footer {
+            text-align: center;
+            padding: 20px 32px;
+            background: var(--si-bg);
+            border-top: 1px solid var(--si-border);
+            font-size: 13px;
+            color: var(--si-text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-page">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="brand-icon">SI</div>
+                <h1>Welcome Back</h1>
+                <p>Sign in to Siya's International</p>
+            </div>
+
+            {% if messages %}
+            <div style="padding: 0 32px;">
+                {% for message in messages %}
+                <div class="si-alert si-alert-{{ message.tags|default:'info' }}">
+                    <i class="bi {% if message.tags == 'error' %}bi-exclamation-triangle-fill{% else %}bi-check-circle-fill{% endif %}"></i>
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="login-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="si-form-group">
+                        <label class="si-form-label" for="username">Username</label>
+                        <input type="text" id="username" name="username" class="si-form-control"
+                               placeholder="Enter your username" required autofocus>
+                    </div>
+                    <div class="si-form-group">
+                        <label class="si-form-label" for="password">Password</label>
+                        <input type="password" id="password" name="password" class="si-form-control"
+                               placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="si-btn si-btn-primary">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        Sign In
+                    </button>
+                </form>
+            </div>
+
+            <div class="login-footer">
+                &copy; 2026 Siya's International — Repair Management
+            </div>
+        </div>
+    </div>
+</body>
+</html>
