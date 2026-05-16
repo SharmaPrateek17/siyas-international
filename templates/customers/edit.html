@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block page_title %}Edit Customer{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">{{ customer.full_name }}</p>{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'customers:detail' customer.pk %}" class="si-btn si-btn-secondary si-btn-sm">
+    <i class="bi bi-arrow-left"></i> Cancel
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="si-card" style="max-width: 600px;">
+    <div class="si-card-header">
+        <h3><i class="bi bi-pencil" style="margin-right: 8px;"></i>Edit Customer Information</h3>
+    </div>
+    <div class="si-card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="si-form-group">
+                <label class="si-form-label" for="full_name">
+                    Full Name <span class="required">*</span>
+                </label>
+                <input type="text" id="full_name" name="full_name" class="si-form-control"
+                       value="{{ customer.full_name }}" required>
+            </div>
+            <div class="si-form-group">
+                <label class="si-form-label" for="email">
+                    Email <span class="required">*</span>
+                </label>
+                <input type="email" id="email" name="email" class="si-form-control"
+                       value="{{ customer.email }}" required>
+            </div>
+            <div class="si-form-group">
+                <label class="si-form-label" for="phone">
+                    Phone <span class="required">*</span>
+                </label>
+                <input type="tel" id="phone" name="phone" class="si-form-control"
+                       value="{{ customer.phone }}" required>
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 8px;">
+                <button type="submit" class="si-btn si-btn-primary">
+                    <i class="bi bi-check-lg"></i> Save Changes
+                </button>
+                <a href="{% url 'customers:detail' customer.pk %}" class="si-btn si-btn-secondary">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

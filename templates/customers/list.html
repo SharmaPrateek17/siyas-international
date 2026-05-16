@@ -1,21 +1,121 @@
 {% extends "base.html" %}
 
 {% block page_title %}Customers{% endblock %}
-
-{% block header_actions %}
-<a href="#" class="si-btn si-btn-primary si-btn-sm">
-    <i class="bi bi-plus-lg"></i> Add Customer
-</a>
-{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">{{ total_count }} total customer{{ total_count|pluralize }}</p>{% endblock %}
 
 {% block content %}
+<!-- Search & Filters -->
+<div class="si-card" style="margin-bottom: 20px;">
+    <div class="si-card-body" style="padding: 16px 24px;">
+        <form method="get" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 240px;">
+                <input type="text" name="q" value="{{ search }}" class="si-form-control"
+                       placeholder="Search by name, email, or phone..." style="margin: 0;">
+            </div>
+            <select name="sort" class="si-form-control" style="width: auto; min-width: 160px;">
+                <option value="-created_at" {% if sort == '-created_at' %}selected{% endif %}>Newest First</option>
+                <option value="created_at" {% if sort == 'created_at' %}selected{% endif %}>Oldest First</option>
+                <option value="full_name" {% if sort == 'full_name' %}selected{% endif %}>Name A-Z</option>
+                <option value="-full_name" {% if sort == '-full_name' %}selected{% endif %}>Name Z-A</option>
+                <option value="-ticket_count" {% if sort == '-ticket_count' %}selected{% endif %}>Most Repairs</option>
+            </select>
+            <button type="submit" class="si-btn si-btn-primary si-btn-sm">
+                <i class="bi bi-search"></i> Search
+            </button>
+            {% if search %}
+            <a href="{% url 'customers:list' %}" class="si-btn si-btn-secondary si-btn-sm">
+                <i class="bi bi-x-lg"></i> Clear
+            </a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<!-- Customer Table -->
 <div class="si-card">
+    {% if customers %}
+    <div style="overflow-x: auto;">
+        <table class="si-table">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Repairs</th>
+                    <th>Joined</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in customers %}
+                <tr>
+                    <td>
+                        <a href="{% url 'customers:detail' customer.pk %}" style="font-weight: 600;">
+                            {{ customer.full_name }}
+                        </a>
+                    </td>
+                    <td style="color: var(--si-text-muted);">{{ customer.email }}</td>
+                    <td style="color: var(--si-text-muted);">{{ customer.phone }}</td>
+                    <td>
+                        <span class="si-badge" style="background: var(--si-primary-light); color: var(--si-primary-dark);">
+                            {{ customer.ticket_count }}
+                        </span>
+                    </td>
+                    <td style="color: var(--si-text-muted); font-size: 13px;">
+                        {{ customer.created_at|date:"d M Y" }}
+                    </td>
+                    <td>
+                        <a href="{% url 'customers:detail' customer.pk %}" class="si-btn si-btn-secondary si-btn-sm si-btn-icon" title="View details">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if customers.has_other_pages %}
+    <div class="si-card-footer">
+        <div class="si-pagination">
+            {% if customers.has_previous %}
+            <a href="?page={{ customers.previous_page_number }}&q={{ search }}&sort={{ sort }}">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+            {% endif %}
+
+            {% for num in customers.paginator.page_range %}
+            {% if customers.number == num %}
+            <span class="active">{{ num }}</span>
+            {% elif num > customers.number|add:'-3' and num < customers.number|add:'3' %}
+            <a href="?page={{ num }}&q={{ search }}&sort={{ sort }}">{{ num }}</a>
+            {% endif %}
+            {% endfor %}
+
+            {% if customers.has_next %}
+            <a href="?page={{ customers.next_page_number }}&q={{ search }}&sort={{ sort }}">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
     <div class="si-card-body">
         <div class="si-empty-state">
             <i class="bi bi-people"></i>
+            {% if search %}
+            <h4>No results found</h4>
+            <p>No customers match "{{ search }}". Try a different search term.</p>
+            <a href="{% url 'customers:list' %}" class="si-btn si-btn-secondary">Clear Search</a>
+            {% else %}
             <h4>No customers yet</h4>
             <p>Customer records will be created automatically when repair requests are submitted.</p>
+            {% endif %}
         </div>
     </div>
+    {% endif %}
 </div>
 {% endblock %}
