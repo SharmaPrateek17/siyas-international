@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}{% if action == 'Edit' %}Edit Staff{% else %}Add Staff{% endif %}{% endblock %}
+{% block page_title %}{% if action == 'Edit' %}Edit Staff Account{% else %}Add Staff Account{% endif %}{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">{% if action == 'Edit' %}Update staff details for {{ staff_user.get_full_name|default:staff_user.username }}{% else %}Create a new technician or manager account{% endif %}</p>{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'accounts:staff_list' %}" class="si-btn si-btn-secondary">
+    <i class="bi bi-arrow-left"></i> Back to Staff
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="si-card" style="max-width: 640px;">
+    <div class="si-card-header">
+        <h3>{{ action }} Staff Account</h3>
+    </div>
+    <div class="si-card-body">
+        <form method="POST" novalidate>
+            {% csrf_token %}
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                <div>
+                    <label class="si-label" for="id_first_name">First Name</label>
+                    <input type="text" id="id_first_name" name="first_name" class="si-input"
+                           value="{{ staff_user.first_name|default:'' }}" placeholder="First name">
+                </div>
+                <div>
+                    <label class="si-label" for="id_last_name">Last Name</label>
+                    <input type="text" id="id_last_name" name="last_name" class="si-input"
+                           value="{{ staff_user.last_name|default:'' }}" placeholder="Last name">
+                </div>
+            </div>
+
+            {% if action == 'Create' %}
+            <div style="margin-bottom: 16px;">
+                <label class="si-label" for="id_username">Username <span style="color: #ef4444;">*</span></label>
+                <input type="text" id="id_username" name="username" class="si-input" required
+                       placeholder="e.g. prateek_tech" autocomplete="username">
+                <p style="font-size: 12px; color: var(--si-text-muted); margin-top: 4px;">Used to log in. Cannot be changed later.</p>
+            </div>
+            {% endif %}
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                <div>
+                    <label class="si-label" for="id_email">Email</label>
+                    <input type="email" id="id_email" name="email" class="si-input"
+                           value="{{ staff_user.email|default:'' }}" placeholder="staff@email.com">
+                </div>
+                <div>
+                    <label class="si-label" for="id_phone">Phone</label>
+                    <input type="tel" id="id_phone" name="phone" class="si-input"
+                           value="{{ staff_user.phone|default:'' }}" placeholder="+91 9876543210">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <label class="si-label" for="id_role">Role <span style="color: #ef4444;">*</span></label>
+                <select id="id_role" name="role" class="si-input" required>
+                    {% for value, label in roles %}
+                    <option value="{{ value }}" {% if staff_user.role == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            {% if action == 'Create' %}
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                <div>
+                    <label class="si-label" for="id_password1">Password <span style="color: #ef4444;">*</span></label>
+                    <input type="password" id="id_password1" name="password1" class="si-input" required
+                           autocomplete="new-password" placeholder="Min. 8 characters">
+                </div>
+                <div>
+                    <label class="si-label" for="id_password2">Confirm Password <span style="color: #ef4444;">*</span></label>
+                    <input type="password" id="id_password2" name="password2" class="si-input" required
+                           autocomplete="new-password" placeholder="Repeat password">
+                </div>
+            </div>
+            {% else %}
+            <div style="margin-bottom: 16px; padding: 16px; background: var(--si-bg); border-radius: 8px; border: 1px solid var(--si-border);">
+                <label class="si-label">Reset Password (optional)</label>
+                <input type="password" name="new_password" class="si-input"
+                       autocomplete="new-password" placeholder="Leave blank to keep current password">
+                <p style="font-size: 12px; color: var(--si-text-muted); margin-top: 4px;">Only fill this in if you want to change the password.</p>
+            </div>
+            <div style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" id="id_is_active" name="is_active" {% if staff_user.is_active %}checked{% endif %}
+                       style="width: 16px; height: 16px; cursor: pointer;">
+                <label for="id_is_active" class="si-label" style="margin: 0; cursor: pointer;">Account is active (can log in)</label>
+            </div>
+            {% endif %}
+
+            <div style="display: flex; gap: 12px; justify-content: flex-end; padding-top: 12px; border-top: 1px solid var(--si-border);">
+                <a href="{% url 'accounts:staff_list' %}" class="si-btn si-btn-secondary">Cancel</a>
+                <button type="submit" class="si-btn si-btn-primary">
+                    <i class="bi bi-check-lg"></i> {{ action }} Account
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

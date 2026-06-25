@@ -142,3 +142,29 @@ LOGOUT_REDIRECT_URL = '/accounts/login/'
 # File Upload Settings
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024  # 5MB
 DATA_UPLOAD_MAX_MEMORY_SIZE = 20 * 1024 * 1024  # 20MB (for multiple images)
+
+# CSRF Trusted Origins — required for Railway/Render deployments
+_trusted = os.getenv('CSRF_TRUSTED_ORIGINS', '')
+if _trusted:
+    CSRF_TRUSTED_ORIGINS = [o.strip() for o in _trusted.split(',') if o.strip()]
+
+# Production Security Settings (only active when DEBUG=False)
+if not DEBUG:
+    # HTTPS redirect
+    SECURE_SSL_REDIRECT = True
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+    # HSTS — tell browsers to only use HTTPS for 1 year
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+
+    # Secure cookies
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+    # Clickjacking protection
+    X_FRAME_OPTIONS = 'DENY'
+
+    # Content type sniffing protection
+    SECURE_CONTENT_TYPE_NOSNIFF = True

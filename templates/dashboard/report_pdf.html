@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Performance Report — Siya's International</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            color: #1e293b;
+            font-size: 13px;
+            line-height: 1.5;
+            background: white;
+        }
+        .page { padding: 40px 48px; }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #2563eb;
+        }
+        .brand-name { font-size: 22px; font-weight: 800; color: #1e293b; }
+        .brand-sub { font-size: 12px; color: #64748b; }
+        .report-meta { text-align: right; }
+        .report-meta .report-title { font-size: 18px; font-weight: 700; color: #2563eb; }
+        .report-meta .report-date { font-size: 12px; color: #64748b; margin-top: 4px; }
+
+        h2 {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin: 28px 0 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+        .stat-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        .stat-box .value {
+            font-size: 26px;
+            font-weight: 800;
+            color: #1e293b;
+        }
+        .stat-box .label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-top: 4px;
+        }
+
+        .status-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .status-chip {
+            background: #f1f5f9;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+        .status-chip .s-count { font-weight: 700; font-size: 20px; color: #1e293b; }
+        .status-chip .s-label { font-size: 11px; color: #64748b; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        thead th {
+            background: #f1f5f9;
+            padding: 8px 10px;
+            text-align: left;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        tbody td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-on_review { background: #fef3c7; color: #92400e; }
+        .badge-in_progress { background: #dbeafe; color: #1e40af; }
+        .badge-resolved { background: #d1fae5; color: #065f46; }
+        .badge-rejected { background: #fee2e2; color: #991b1b; }
+
+        .badge-pending { background: #fef3c7; color: #92400e; }
+        .badge-paid { background: #d1fae5; color: #065f46; }
+        .badge-partial { background: #dbeafe; color: #1e40af; }
+
+        .footer {
+            margin-top: 40px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 11px;
+            color: #94a3b8;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <!-- Header -->
+    <div class="header">
+        <div>
+            <div class="brand-name">Siya's International</div>
+            <div class="brand-sub">Repair Management System</div>
+        </div>
+        <div class="report-meta">
+            <div class="report-title">Performance Report</div>
+            <div class="report-date">Generated: {{ today|date:"d F Y" }}</div>
+            <div class="report-date">Period reference: last 30 days from {{ thirty_days_ago|date:"d M Y" }}</div>
+        </div>
+    </div>
+
+    <!-- Overview Stats -->
+    <h2>Overview</h2>
+    <div class="stats-grid">
+        <div class="stat-box">
+            <div class="value">{{ total_tickets }}</div>
+            <div class="label">Total Tickets</div>
+        </div>
+        <div class="stat-box">
+            <div class="value">{{ open_tickets }}</div>
+            <div class="label">Open Tickets</div>
+        </div>
+        <div class="stat-box">
+            <div class="value">{{ resolved_today }}</div>
+            <div class="label">Resolved Today</div>
+        </div>
+        <div class="stat-box">
+            <div class="value">₹{{ total_revenue }}</div>
+            <div class="label">Total Revenue Collected</div>
+        </div>
+        <div class="stat-box">
+            <div class="value">₹{{ pending_payments }}</div>
+            <div class="label">Pending Payments</div>
+        </div>
+        <div class="stat-box">
+            <div class="value">{{ total_customers }}</div>
+            <div class="label">Total Customers</div>
+        </div>
+    </div>
+
+    <!-- Status Breakdown -->
+    <h2>Ticket Status Breakdown</h2>
+    <div class="status-row">
+        {% for s in status_breakdown %}
+        <div class="status-chip">
+            <div class="s-count">{{ s.count }}</div>
+            <div class="s-label">{{ s.label }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Recent Tickets -->
+    <h2>Recent Tickets (Latest 10)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Ticket ID</th>
+                <th>Customer</th>
+                <th>Device</th>
+                <th>Status</th>
+                <th>Assigned To</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in recent_tickets %}
+            <tr>
+                <td><strong>{{ t.ticket_id }}</strong></td>
+                <td>{{ t.customer.full_name }}</td>
+                <td>{{ t.brand_model }} ({{ t.get_device_type_display }})</td>
+                <td><span class="badge badge-{{ t.status }}">{{ t.get_status_display }}</span></td>
+                <td>{{ t.assigned_to.get_full_name|default:"Unassigned" }}</td>
+                <td>{{ t.created_at|date:"d M Y" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Recent Invoices -->
+    <h2>Recent Invoices (Latest 10)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Invoice #</th>
+                <th>Customer</th>
+                <th>Ticket ID</th>
+                <th>Total</th>
+                <th>Paid</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for inv in recent_invoices %}
+            <tr>
+                <td><strong>{{ inv.invoice_number }}</strong></td>
+                <td>{{ inv.customer.full_name }}</td>
+                <td>{{ inv.ticket.ticket_id }}</td>
+                <td>₹{{ inv.total }}</td>
+                <td>₹{{ inv.amount_paid }}</td>
+                <td><span class="badge badge-{{ inv.payment_status }}">{{ inv.get_payment_status_display }}</span></td>
+                <td>{{ inv.created_at|date:"d M Y" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        Siya's International — Confidential Business Report — {{ today|date:"d F Y" }}
+    </div>
+</div>
+</body>
+</html>

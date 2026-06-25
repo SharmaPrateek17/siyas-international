@@ -9,6 +9,9 @@
 <a href="{% url 'billing:billing_csv_export' %}" class="si-btn si-btn-secondary">
     <i class="bi bi-download"></i> Export Billing CSV
 </a>
+<a href="{% url 'dashboard:pdf_report' %}" class="si-btn si-btn-primary" target="_blank">
+    <i class="bi bi-file-earmark-pdf-fill"></i> PDF Report
+</a>
 {% endblock %}
 
 {% block content %}

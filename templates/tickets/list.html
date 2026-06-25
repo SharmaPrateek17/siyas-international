@@ -13,30 +13,74 @@
 <!-- Search & Filters -->
 <div class="si-card" style="margin-bottom: 20px;">
     <div class="si-card-body" style="padding: 16px 24px;">
-        <form method="get" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-            <div style="flex: 1; min-width: 200px;">
-                <input type="text" name="q" value="{{ search }}" class="si-form-control"
-                       placeholder="Search by ID, customer, device..." style="margin: 0;">
+        <form method="get" x-data="{ showAdvanced: {{ date_from|yesno:'true,false' }}||{{ date_to|yesno:'true,false' }}||{{ technician_filter|yesno:'true,false' }}||{{ payment_status_filter|yesno:'true,false' }} }">
+            <!-- Primary row -->
+            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 10px;">
+                <div style="flex: 1; min-width: 200px;">
+                    <input type="text" name="q" value="{{ search }}" class="si-input"
+                           placeholder="Search by ID, customer, device..." style="margin-bottom: 0;">
+                </div>
+                <select name="status" class="si-input" style="width: auto; min-width: 140px; margin-bottom: 0;">
+                    <option value="">All Statuses</option>
+                    {% for value, label in statuses %}
+                    <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <select name="sort" class="si-input" style="width: auto; min-width: 130px; margin-bottom: 0;">
+                    <option value="-created_at" {% if sort == '-created_at' %}selected{% endif %}>Newest First</option>
+                    <option value="created_at" {% if sort == 'created_at' %}selected{% endif %}>Oldest First</option>
+                    <option value="status" {% if sort == 'status' %}selected{% endif %}>By Status</option>
+                    <option value="-estimated_cost" {% if sort == '-estimated_cost' %}selected{% endif %}>Highest Cost</option>
+                </select>
+                <button type="button" @click="showAdvanced = !showAdvanced"
+                        class="si-btn si-btn-secondary" style="white-space: nowrap;">
+                    <i class="bi" :class="showAdvanced ? 'bi-funnel-fill' : 'bi-funnel'"></i>
+                    <span x-text="showAdvanced ? 'Hide Filters' : 'More Filters'">More Filters</span>
+                </button>
+                <button type="submit" class="si-btn si-btn-primary">
+                    <i class="bi bi-search"></i> Search
+                </button>
+                {% if search or status_filter or date_from or date_to or technician_filter or payment_status_filter %}
+                <a href="{% url 'tickets:list' %}" class="si-btn si-btn-secondary">
+                    <i class="bi bi-x-lg"></i> Clear
+                </a>
+                {% endif %}
             </div>
-            <select name="status" class="si-form-control" style="width: auto; min-width: 140px;">
-                <option value="">All Statuses</option>
-                {% for value, label in statuses %}
-                <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-            </select>
-            <select name="sort" class="si-form-control" style="width: auto; min-width: 140px;">
-                <option value="-created_at" {% if sort == '-created_at' %}selected{% endif %}>Newest</option>
-                <option value="created_at" {% if sort == 'created_at' %}selected{% endif %}>Oldest</option>
-                <option value="status" {% if sort == 'status' %}selected{% endif %}>Status</option>
-            </select>
-            <button type="submit" class="si-btn si-btn-primary si-btn-sm">
-                <i class="bi bi-search"></i> Filter
-            </button>
-            {% if search or status_filter %}
-            <a href="{% url 'tickets:list' %}" class="si-btn si-btn-secondary si-btn-sm">
-                <i class="bi bi-x-lg"></i> Clear
-            </a>
-            {% endif %}
+
+            <!-- Advanced filter row -->
+            <div x-show="showAdvanced" x-transition style="display: flex; gap: 12px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--si-border);">
+                <div>
+                    <label style="font-size: 11px; font-weight: 600; color: var(--si-text-muted); display: block; margin-bottom: 4px; text-transform: uppercase;">From Date</label>
+                    <input type="date" name="date_from" value="{{ date_from }}" class="si-input" style="margin-bottom: 0; width: 160px;">
+                </div>
+                <div>
+                    <label style="font-size: 11px; font-weight: 600; color: var(--si-text-muted); display: block; margin-bottom: 4px; text-transform: uppercase;">To Date</label>
+                    <input type="date" name="date_to" value="{{ date_to }}" class="si-input" style="margin-bottom: 0; width: 160px;">
+                </div>
+                {% if user.is_manager %}
+                <div>
+                    <label style="font-size: 11px; font-weight: 600; color: var(--si-text-muted); display: block; margin-bottom: 4px; text-transform: uppercase;">Technician</label>
+                    <select name="technician" class="si-input" style="width: auto; min-width: 160px; margin-bottom: 0;">
+                        <option value="">All Technicians</option>
+                        <option value="unassigned" {% if technician_filter == 'unassigned' %}selected{% endif %}>Unassigned</option>
+                        {% for tech in technicians %}
+                        <option value="{{ tech.pk }}" {% if technician_filter == tech.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ tech.get_full_name|default:tech.username }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                <div>
+                    <label style="font-size: 11px; font-weight: 600; color: var(--si-text-muted); display: block; margin-bottom: 4px; text-transform: uppercase;">Payment Status</label>
+                    <select name="payment_status" class="si-input" style="width: auto; min-width: 150px; margin-bottom: 0;">
+                        <option value="">Any Payment Status</option>
+                        {% for value, label in payment_statuses %}
+                        <option value="{{ value }}" {% if payment_status_filter == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
         </form>
     </div>
 </div>

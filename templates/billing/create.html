@@ -1,16 +1,27 @@
 {% extends "base.html" %}
 
+{% block title %}Create Invoice{% endblock %}
 {% block page_title %}Create Invoice{% endblock %}
 {% block page_subtitle %}<p class="page-subtitle">For ticket {{ ticket.ticket_id }} — {{ ticket.customer.full_name }}</p>{% endblock %}
 
 {% block header_actions %}
-<a href="{% url 'tickets:detail' ticket.pk %}" class="si-btn si-btn-secondary si-btn-sm">
+<a href="{% url 'tickets:detail' ticket.pk %}" class="si-btn si-btn-secondary">
     <i class="bi bi-arrow-left"></i> Back to Ticket
 </a>
 {% endblock %}
 
 {% block content %}
-<div class="si-card" style="max-width: 800px;">
+<div class="si-card" style="max-width: 820px;"
+     x-data="{
+        items: [{ description: '', qty: 1, price: '' }],
+        get subtotal() {
+            return this.items.reduce((sum, i) => sum + (parseFloat(i.price) || 0) * (parseInt(i.qty) || 1), 0);
+        },
+        get tax() { return this.subtotal * 0.18; },
+        get total() { return this.subtotal + this.tax; },
+        addItem() { this.items.push({ description: '', qty: 1, price: '' }); },
+        removeItem(idx) { if (this.items.length > 1) this.items.splice(idx, 1); }
+     }">
     <div class="si-card-header">
         <h3><i class="bi bi-receipt" style="margin-right: 8px;"></i>Invoice Details</h3>
     </div>
@@ -19,64 +30,86 @@
             {% csrf_token %}
 
             <!-- Ticket Summary -->
-            <div style="background: var(--si-bg); padding: 16px; border-radius: var(--si-radius-sm); margin-bottom: 24px;">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div style="background: var(--si-bg); padding: 16px; border-radius: var(--si-radius-sm); margin-bottom: 24px; border: 1px solid var(--si-border);">
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
                     <div>
-                        <div style="font-size: 12px; color: var(--si-text-muted); text-transform: uppercase;">Customer</div>
-                        <div style="font-weight: 600;">{{ ticket.customer.full_name }}</div>
+                        <div style="font-size: 11px; color: var(--si-text-muted); text-transform: uppercase; letter-spacing: 0.04em;">Customer</div>
+                        <div style="font-weight: 600; margin-top: 2px;">{{ ticket.customer.full_name }}</div>
+                        <div style="font-size: 12px; color: var(--si-text-muted);">{{ ticket.customer.email }}</div>
                     </div>
                     <div>
-                        <div style="font-size: 12px; color: var(--si-text-muted); text-transform: uppercase;">Device</div>
-                        <div style="font-weight: 600;">{{ ticket.brand_model }}</div>
+                        <div style="font-size: 11px; color: var(--si-text-muted); text-transform: uppercase; letter-spacing: 0.04em;">Device</div>
+                        <div style="font-weight: 600; margin-top: 2px;">{{ ticket.brand_model }}</div>
+                        <div style="font-size: 12px; color: var(--si-text-muted);">{{ ticket.get_device_type_display }}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 11px; color: var(--si-text-muted); text-transform: uppercase; letter-spacing: 0.04em;">Ticket</div>
+                        <div style="font-weight: 700; font-family: monospace; margin-top: 2px;">{{ ticket.ticket_id }}</div>
+                        <span class="si-badge si-badge-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Line Items -->
-            <h4 style="font-size: 14px; font-weight: 600; margin-bottom: 12px;">
-                <i class="bi bi-list-ul" style="margin-right: 6px;"></i>Line Items
+            <!-- Line Items (Alpine.js powered) -->
+            <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+                <span><i class="bi bi-list-ul" style="margin-right: 6px;"></i>Line Items</span>
+                <button type="button" @click="addItem()" class="si-btn si-btn-secondary" style="padding: 6px 14px; font-size: 13px;">
+                    <i class="bi bi-plus-lg"></i> Add Row
+                </button>
             </h4>
 
-            <div id="line-items">
-                <div class="line-item" style="display: grid; grid-template-columns: 3fr 1fr 1fr; gap: 12px; margin-bottom: 12px;">
-                    <input type="text" name="item_description" class="si-form-control" placeholder="Description (e.g., Screen Replacement)" required>
-                    <input type="number" name="item_qty" class="si-form-control" placeholder="Qty" value="1" min="1">
-                    <input type="number" name="item_price" class="si-form-control" placeholder="Price (₹)" step="0.01" min="0" required>
+            <!-- Header row -->
+            <div style="display: grid; grid-template-columns: 3fr 80px 110px 36px; gap: 10px; margin-bottom: 6px; padding: 0 2px;">
+                <div style="font-size: 11px; font-weight: 600; color: var(--si-text-muted); text-transform: uppercase;">Description</div>
+                <div style="font-size: 11px; font-weight: 600; color: var(--si-text-muted); text-transform: uppercase; text-align: center;">Qty</div>
+                <div style="font-size: 11px; font-weight: 600; color: var(--si-text-muted); text-transform: uppercase; text-align: right;">Price (₹)</div>
+                <div></div>
+            </div>
+
+            <template x-for="(item, idx) in items" :key="idx">
+                <div style="display: grid; grid-template-columns: 3fr 80px 110px 36px; gap: 10px; margin-bottom: 10px; align-items: center;">
+                    <input type="text" name="item_description" class="si-input" placeholder="e.g. Screen Replacement"
+                           x-model="item.description" required style="margin-bottom: 0;">
+                    <input type="number" name="item_qty" class="si-input" placeholder="1" min="1"
+                           x-model="item.qty" style="text-align: center; margin-bottom: 0;">
+                    <input type="number" name="item_price" class="si-input" placeholder="0.00" step="0.01" min="0"
+                           x-model="item.price" required style="text-align: right; margin-bottom: 0;">
+                    <button type="button" @click="removeItem(idx)"
+                            style="background: none; border: none; cursor: pointer; color: #ef4444; font-size: 18px; padding: 6px; border-radius: 4px;"
+                            :disabled="items.length === 1"
+                            :style="items.length === 1 ? 'opacity: 0.3; cursor: not-allowed;' : 'opacity: 0.7;'"
+                            title="Remove row">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </template>
+
+            <!-- Running Total -->
+            <div style="background: var(--si-bg); border: 1px solid var(--si-border); border-radius: var(--si-radius-sm); padding: 16px; margin: 16px 0; text-align: right;">
+                <div style="display: flex; justify-content: flex-end; gap: 24px; margin-bottom: 6px;">
+                    <span style="color: var(--si-text-muted); font-size: 13px;">Subtotal:</span>
+                    <span style="font-weight: 600; min-width: 100px; text-align: right;">₹<span x-text="subtotal.toFixed(2)">0.00</span></span>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 24px; margin-bottom: 6px;">
+                    <span style="color: var(--si-text-muted); font-size: 13px;">GST (18%):</span>
+                    <span style="font-weight: 600; min-width: 100px; text-align: right;">₹<span x-text="tax.toFixed(2)">0.00</span></span>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 24px; padding-top: 8px; border-top: 1px solid var(--si-border);">
+                    <span style="font-size: 15px; font-weight: 700;">Total:</span>
+                    <span style="font-size: 18px; font-weight: 800; color: var(--si-primary); min-width: 100px; text-align: right;">₹<span x-text="total.toFixed(2)">0.00</span></span>
                 </div>
             </div>
 
-            <button type="button" id="add-item" class="si-btn si-btn-secondary si-btn-sm" style="margin-bottom: 24px;">
-                <i class="bi bi-plus-lg"></i> Add Item
-            </button>
-
             <!-- Notes -->
-            <div class="si-form-group">
-                <label class="si-form-label">Notes</label>
-                <textarea name="notes" class="si-form-control" rows="2" placeholder="Additional notes..."></textarea>
+            <div style="margin-bottom: 20px;">
+                <label class="si-label" for="id_notes">Notes (optional)</label>
+                <textarea id="id_notes" name="notes" class="si-input" rows="2" placeholder="Any additional notes for this invoice..."></textarea>
             </div>
 
-            <button type="submit" class="si-btn si-btn-primary si-btn-lg" style="width: 100%; justify-content: center;">
+            <button type="submit" class="si-btn si-btn-primary" style="width: 100%; justify-content: center; padding: 14px;">
                 <i class="bi bi-check-lg"></i> Create Invoice
             </button>
         </form>
     </div>
 </div>
-
-{% endblock %}
-
-{% block extra_js %}
-<script>
-document.getElementById('add-item').addEventListener('click', function() {
-    const container = document.getElementById('line-items');
-    const row = document.createElement('div');
-    row.className = 'line-item';
-    row.style.cssText = 'display: grid; grid-template-columns: 3fr 1fr 1fr; gap: 12px; margin-bottom: 12px;';
-    row.innerHTML = `
-        <input type="text" name="item_description" class="si-form-control" placeholder="Description" required>
-        <input type="number" name="item_qty" class="si-form-control" placeholder="Qty" value="1" min="1">
-        <input type="number" name="item_price" class="si-form-control" placeholder="Price (₹)" step="0.01" min="0" required>
-    `;
-    container.appendChild(row);
-});
-</script>
 {% endblock %}

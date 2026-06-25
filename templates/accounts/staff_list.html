@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Management{% endblock %}
+{% block page_title %}Staff Management{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">Manage technician and manager accounts</p>{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'accounts:staff_create' %}" class="si-btn si-btn-primary">
+    <i class="bi bi-person-plus-fill"></i> Add Staff
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="si-card">
+    <div class="si-card-header">
+        <h3>All Staff ({{ staff|length }})</h3>
+    </div>
+    {% if staff %}
+    <div style="overflow-x: auto;">
+        <table class="si-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in staff %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="user-avatar" style="width:36px; height:36px; font-size:14px; background: {% if member.is_manager %}#dbeafe{% else %}#d1fae5{% endif %}; color: {% if member.is_manager %}#2563eb{% else %}#059669{% endif %}; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">
+                                {{ member.first_name|default:member.username|truncatechars:1 }}
+                            </div>
+                            <span style="font-weight: 600;">{{ member.get_full_name|default:member.username }}</span>
+                        </div>
+                    </td>
+                    <td style="font-family: monospace; color: var(--si-text-muted);">{{ member.username }}</td>
+                    <td>{{ member.email|default:"—" }}</td>
+                    <td>{{ member.phone|default:"—" }}</td>
+                    <td>
+                        <span class="si-badge {% if member.is_manager %}si-badge-in_progress{% else %}si-badge-resolved{% endif %}">
+                            {{ member.get_role_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if member.is_active %}
+                        <span class="si-badge si-badge-resolved">Active</span>
+                        {% else %}
+                        <span class="si-badge si-badge-rejected">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'accounts:staff_edit' member.pk %}" class="si-btn si-btn-secondary" style="padding: 6px 12px; font-size: 13px;">
+                            <i class="bi bi-pencil"></i> Edit
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="si-card-body">
+        <div class="si-empty-state">
+            <i class="bi bi-people"></i>
+            <h4>No staff accounts yet</h4>
+            <p>Create your first staff account to get started.</p>
+            <a href="{% url 'accounts:staff_create' %}" class="si-btn si-btn-primary">
+                <i class="bi bi-person-plus-fill"></i> Add Staff
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

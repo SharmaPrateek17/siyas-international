@@ -138,7 +138,8 @@ def send_invoice_email(invoice):
         'site_name': getattr(settings, 'SITE_NAME', "Siya's International"),
     }
 
-    subject = f"Invoice {invoice.invoice_number} — {getattr(settings, 'SITE_NAME', 'Siya\\'s International')}"
+    site_name = getattr(settings, 'SITE_NAME', "Siya's International")
+    subject = f"Invoice {invoice.invoice_number} - {site_name}"
     text_content = render_to_string('notifications/emails/invoice_sent.txt', context)
     html_content = render_to_string('notifications/emails/invoice_sent.html', context)
 

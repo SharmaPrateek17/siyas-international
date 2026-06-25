@@ -128,8 +128,13 @@ def public_tracking(request, tracking_uuid):
 
 @login_required
 def ticket_list(request):
-    """Staff view — all tickets with search, filter by status."""
+    """Staff view — tickets with search, filter by status. Technicians see only assigned tickets."""
+    from datetime import datetime
     queryset = RepairTicket.objects.select_related('customer', 'assigned_to')
+
+    # Technicians only see their own assigned tickets
+    if request.user.is_technician:
+        queryset = queryset.filter(assigned_to=request.user)
 
     # Search
     search = request.GET.get('q', '').strip()
@@ -147,6 +152,41 @@ def ticket_list(request):
     if status and status in dict(RepairTicket.Status.choices):
         queryset = queryset.filter(status=status)
 
+    # Date range filter
+    date_from = request.GET.get('date_from', '').strip()
+    date_to = request.GET.get('date_to', '').strip()
+    if date_from:
+        try:
+            queryset = queryset.filter(created_at__date__gte=datetime.strptime(date_from, '%Y-%m-%d').date())
+        except ValueError:
+            date_from = ''
+    if date_to:
+        try:
+            queryset = queryset.filter(created_at__date__lte=datetime.strptime(date_to, '%Y-%m-%d').date())
+        except ValueError:
+            date_to = ''
+
+    # Technician filter (manager only)
+    technician_filter = request.GET.get('technician', '').strip()
+    if technician_filter and request.user.is_manager:
+        if technician_filter == 'unassigned':
+            queryset = queryset.filter(assigned_to__isnull=True)
+        else:
+            try:
+                queryset = queryset.filter(assigned_to_id=int(technician_filter))
+            except ValueError:
+                technician_filter = ''
+
+    # Payment status filter (via linked invoice)
+    payment_status = request.GET.get('payment_status', '').strip()
+    if payment_status:
+        if payment_status == 'no_invoice':
+            queryset = queryset.filter(invoice__isnull=True)
+        else:
+            from billing.models import Invoice as InvoiceModel
+            if payment_status in dict(InvoiceModel.PaymentStatus.choices):
+                queryset = queryset.filter(invoice__payment_status=payment_status)
+
     # Sort
     sort = request.GET.get('sort', '-created_at')
     if sort in ('created_at', '-created_at', 'status', '-status', 'estimated_cost', '-estimated_cost'):
@@ -157,16 +197,27 @@ def ticket_list(request):
     page = request.GET.get('page', 1)
     tickets = paginator.get_page(page)
 
+    # Get technician list for filter dropdown (manager only)
+    technicians = StaffUser.objects.filter(role='technician', is_active=True) if request.user.is_manager else []
+
+    from billing.models import Invoice as InvoiceModel
     context = {
         'active_nav': 'tickets',
         'tickets': tickets,
         'search': search,
         'status_filter': status,
+        'date_from': date_from,
+        'date_to': date_to,
+        'technician_filter': technician_filter,
+        'payment_status_filter': payment_status,
         'sort': sort,
         'total_count': paginator.count,
         'statuses': RepairTicket.Status.choices,
+        'technicians': technicians,
+        'payment_statuses': list(InvoiceModel.PaymentStatus.choices) + [('no_invoice', 'No Invoice')],
     }
     return render(request, 'tickets/list.html', context)
+
 
 
 @login_required
@@ -201,10 +252,15 @@ def ticket_update(request, pk):
         assigned_to_id = request.POST.get('assigned_to', '')
         estimated_cost = request.POST.get('estimated_cost', '')
         internal_notes = request.POST.get('internal_notes', '')
-        status_note = request.POST.get('status_note', 'Status updated.')
+        status_note = request.POST.get('status_note', '').strip()
 
         # Log status change
         if new_status != ticket.status:
+            # Validate note is provided when changing status
+            if not status_note:
+                messages.error(request, 'A note is required when changing the ticket status.')
+                return redirect('tickets:detail', pk=ticket.pk)
+
             old_status = ticket.status
             TicketStatusLog.objects.create(
                 ticket=ticket,
